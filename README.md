@@ -2,18 +2,11 @@
 
 A secure AI-powered Shopping Assistant built with **Google Agent Development Kit (ADK) 2.0**. This project demonstrates how to build production-oriented AI agents by integrating secure coding practices, automated threat modeling, test-driven development (TDD), and security guardrails directly into the development workflow.
 
-## 🚀 Live Deployment
+## 🚀 Live Demo
 
-### Frontend
-- **URL:** https://securecart-ai.vercel.app
-- **Platform:** Vercel
+**Application:** https://securecart-ai.vercel.app
 
-### Backend API
-- **URL:** https://securecart-ai-backend.onrender.com
-- **Platform:** Render
-
-> **Note:** The backend is hosted on Render's free tier and may take 30–60 seconds to wake up after a period of inactivity.
-
+> The application is powered by a secure FastAPI backend hosted on Render. The backend is managed internally and is not intended for direct public use. The first request may take 30–60 seconds if the backend is waking up from inactivity.
 ## ✨ Features
 
 * 🤖 AI-powered Shopping Assistant
