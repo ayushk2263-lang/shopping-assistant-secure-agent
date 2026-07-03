@@ -32,7 +32,6 @@ except Exception:
     project_id = "mock-project-id"
 os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
 os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
-os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
 
 
 # In-memory store of valid discount codes and their percentage discount
