@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -57,6 +57,15 @@ export default function ChatPage() {
 
   // Suggestions for the user to select
   const suggestions = ["What is in my cart?", "Apply discount WELCOME50", "Checkout my cart"];
+
+  const activeToolCall = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].toolCall) {
+        return messages[i].toolCall;
+      }
+    }
+    return undefined;
+  }, [messages]);
 
   // Initialize Cart hook business logic with backend integration delegates
   const {
@@ -254,84 +263,189 @@ export default function ChatPage() {
 
               try {
                 const event = JSON.parse(dataJson);
+
+                // 1. Robustly extract text chunks
+                let textChunk = "";
+
                 if (event.content && Array.isArray(event.content.parts)) {
                   for (const part of event.content.parts) {
-                    // 1. Text chunks
-                    if (part.text) {
-                      accumulatedText += part.text;
-                      setMessages((prev) =>
-                        prev.map((msg) => (msg.id === assistantMsgId ? { ...msg, text: accumulatedText } : msg))
-                      );
+                    if (part && typeof part.text === "string" && part.text) {
+                      textChunk += part.text;
                     }
+                  }
+                } else if (typeof event.content === "string" && event.content) {
+                  textChunk += event.content;
+                } else if (event.content && typeof event.content.text === "string" && event.content.text) {
+                  textChunk += event.content.text;
+                }
 
-                    // 2. Function Call (Tool invoke)
-                    if (part.functionCall) {
-                      const call = part.functionCall;
-                      const callId = call.id;
-                      const callName = call.name;
-                      const callArgs = call.args;
+                if (typeof event.text === "string" && event.text) {
+                  textChunk += event.text;
+                }
 
-                      if (callId && callArgs) {
-                        toolCallsArgsRef.current.set(callId, callArgs);
-                      }
-
-                      setMessages((prev) =>
-                        prev.map((msg) =>
-                          msg.id === assistantMsgId
-                            ? {
-                                ...msg,
-                                toolCall: {
-                                  name: callName,
-                                  status: "running",
-                                  details: "Running tool check on server...",
-                                },
-                              }
-                            : msg
-                        )
-                      );
+                if (typeof event.message === "string" && event.message) {
+                  textChunk += event.message;
+                } else if (event.message && typeof event.message.text === "string" && event.message.text) {
+                  textChunk += event.message.text;
+                } else if (event.message && Array.isArray(event.message.parts)) {
+                  for (const part of event.message.parts) {
+                    if (part && typeof part.text === "string" && part.text) {
+                      textChunk += part.text;
                     }
+                  }
+                }
 
-                    // 3. Function Response (Tool result)
-                    if (part.functionResponse) {
-                      const resp = part.functionResponse;
-                      const respId = resp.id;
-                      const respName = resp.name;
-                      const respVal = resp.response;
+                if (typeof event.output === "string" && event.output) {
+                  textChunk += event.output;
+                }
 
-                      const isSuccess = respVal?.success ?? false;
-                      const message = respVal?.message || "";
+                // Support extracting errors directly inside the SSE event
+                if (typeof event.errorMessage === "string" && event.errorMessage) {
+                  textChunk += event.errorMessage;
+                }
+                if (event.error) {
+                  if (typeof event.error === "string" && event.error) {
+                    textChunk += event.error;
+                  } else if (event.error && typeof event.error.message === "string" && event.error.message) {
+                    textChunk += event.error.message;
+                  }
+                }
 
-                      setMessages((prev) =>
-                        prev.map((msg) =>
-                          msg.id === assistantMsgId
-                            ? {
-                                ...msg,
-                                toolCall: {
-                                  name: respName,
-                                  status: isSuccess ? "success" : "failed",
-                                  details: message,
-                                },
-                              }
-                            : msg
-                        )
-                      );
+                if (textChunk) {
+                  accumulatedText += textChunk;
+                  setMessages((prev) =>
+                    prev.map((msg) => (msg.id === assistantMsgId ? { ...msg, text: accumulatedText } : msg))
+                  );
+                }
 
-                      // Enforce idempotency using tool call ID
-                      if (respId && !processedEventIdsRef.current.has(respId)) {
-                        processedEventIdsRef.current.add(respId);
+                interface PartWithTool {
+                  text?: string;
+                  functionCall?: {
+                    id?: string;
+                    name?: string;
+                    args?: Record<string, unknown>;
+                  };
+                  functionResponse?: {
+                    id?: string;
+                    name?: string;
+                    response?: {
+                      success?: boolean;
+                      message?: string;
+                      discount_percent?: number;
+                    };
+                  };
+                }
 
-                        if (respName === "redeem_discount_code") {
-                          const args = toolCallsArgsRef.current.get(respId);
-                          const code = (args?.code as string) || "Discount";
-                          const discountPercent = respVal?.discount_percent || 0;
-                          const status = isSuccess ? "applied" : (message.toLowerCase().includes("expired") ? "expired" : "invalid");
-                          applyCouponDirectly(code, discountPercent, status, message);
-                        } else if (respName === "process_cart_checkout") {
-                          checkoutDirectly(isSuccess);
-                          if (!isSuccess) {
-                            setIsCheckoutLoading(false);
+                // 2. Extract function calls robustly
+                const functionCalls: NonNullable<PartWithTool["functionCall"]>[] = [];
+                const processPartForCall = (part: PartWithTool) => {
+                  if (part && part.functionCall) {
+                    functionCalls.push(part.functionCall);
+                  }
+                };
+
+                if (event.content && Array.isArray(event.content.parts)) {
+                  event.content.parts.forEach(processPartForCall);
+                }
+                if (event.message && Array.isArray(event.message.parts)) {
+                  event.message.parts.forEach(processPartForCall);
+                }
+                if (event.content && event.content.functionCall) {
+                  functionCalls.push(event.content.functionCall);
+                }
+                if (event.message && event.message.functionCall) {
+                  functionCalls.push(event.message.functionCall);
+                }
+                if (event.functionCall) {
+                  functionCalls.push(event.functionCall);
+                }
+
+                for (const call of functionCalls) {
+                  const callId = call.id;
+                  const callName = call.name;
+                  const callArgs = call.args;
+
+                  if (callId && callArgs) {
+                    toolCallsArgsRef.current.set(callId, callArgs);
+                  }
+
+                  setMessages((prev) =>
+                    prev.map((msg) =>
+                      msg.id === assistantMsgId
+                        ? {
+                            ...msg,
+                            toolCall: {
+                              name: callName || "",
+                              status: "running",
+                              details: "Running tool check on server...",
+                            },
                           }
-                        }
+                        : msg
+                    )
+                  );
+                }
+
+                // 3. Extract function responses robustly
+                const functionResponses: NonNullable<PartWithTool["functionResponse"]>[] = [];
+                const processPartForResponse = (part: PartWithTool) => {
+                  if (part && part.functionResponse) {
+                    functionResponses.push(part.functionResponse);
+                  }
+                };
+
+                if (event.content && Array.isArray(event.content.parts)) {
+                  event.content.parts.forEach(processPartForResponse);
+                }
+                if (event.message && Array.isArray(event.message.parts)) {
+                  event.message.parts.forEach(processPartForResponse);
+                }
+                if (event.content && event.content.functionResponse) {
+                  functionResponses.push(event.content.functionResponse);
+                }
+                if (event.message && event.message.functionResponse) {
+                  functionResponses.push(event.message.functionResponse);
+                }
+                if (event.functionResponse) {
+                  functionResponses.push(event.functionResponse);
+                }
+
+                for (const resp of functionResponses) {
+                  const respId = resp.id;
+                  const respName = resp.name;
+                  const respVal = resp.response;
+
+                  const isSuccess = respVal?.success ?? false;
+                  const message = respVal?.message || "";
+
+                  setMessages((prev) =>
+                    prev.map((msg) =>
+                      msg.id === assistantMsgId
+                        ? {
+                            ...msg,
+                            toolCall: {
+                              name: respName || "",
+                              status: isSuccess ? "success" : "failed",
+                              details: message,
+                            },
+                          }
+                        : msg
+                    )
+                  );
+
+                  // Enforce idempotency using tool call ID
+                  if (respId && !processedEventIdsRef.current.has(respId)) {
+                    processedEventIdsRef.current.add(respId);
+
+                    if (respName === "redeem_discount_code") {
+                      const args = toolCallsArgsRef.current.get(respId);
+                      const code = (args?.code as string) || "Discount";
+                      const discountPercent = respVal?.discount_percent || 0;
+                      const status = isSuccess ? "applied" : (message.toLowerCase().includes("expired") ? "expired" : "invalid");
+                      applyCouponDirectly(code, discountPercent, status, message);
+                    } else if (respName === "process_cart_checkout") {
+                      checkoutDirectly(isSuccess);
+                      if (!isSuccess) {
+                        setIsCheckoutLoading(false);
                       }
                     }
                   }
@@ -454,7 +568,8 @@ export default function ChatPage() {
   const isConversationEmpty = messages.length <= 1;
 
   return (
-    <div className="flex-grow flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 h-[calc(100vh-4rem)] min-h-0 bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
+    <div className="chat-layout flex-grow flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 h-[calc(100vh-4rem)] min-h-0 bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
+
 
       {/* Backend Status Warning Banner if Offline */}
       {isBackendOnline === false && (
@@ -526,8 +641,11 @@ export default function ChatPage() {
         <div className="hidden md:flex md:col-span-1 flex-col gap-4 min-h-0 shrink-0">
 
           {/* Simulated User selection switcher */}
-          <div className="border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 rounded-2xl p-4 backdrop-blur-md shadow-sm transition-colors duration-200">
-            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Simulated Customers</h3>
+          <div className="border border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/10 rounded-2xl p-4 backdrop-blur-md shadow-xs transition-colors duration-300">
+            <h3 className="text-[9px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3.5 flex items-center gap-1.5">
+              <User className="w-3 h-3 text-slate-400" />
+              Simulated Customers
+            </h3>
             <div className="space-y-2">
               {[
                 { id: "user123", name: "Shopper John (user123)" },
@@ -538,18 +656,22 @@ export default function ChatPage() {
                   key={user.id}
                   onClick={() => handleUserChange(user.id)}
                   disabled={isTyping || isCheckoutLoading}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl text-sm transition-all duration-200 flex items-center justify-between border ${
+                  aria-label={`Switch simulator user to ${user.name}`}
+                  className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 flex items-center justify-between border cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
                     currentUser === user.id
-                      ? "bg-indigo-600/10 dark:bg-indigo-600/20 border-indigo-400 dark:border-indigo-500 text-indigo-700 dark:text-indigo-200 font-bold"
-                      : "bg-white/40 dark:bg-slate-950/40 border-slate-200 dark:border-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-350 dark:hover:border-slate-800"
+                      ? "bg-indigo-600/10 dark:bg-indigo-600/20 border-indigo-400/80 dark:border-indigo-500/80 text-indigo-700 dark:text-indigo-200 font-extrabold"
+                      : "bg-white/40 dark:bg-slate-955/40 border-slate-200/80 dark:border-slate-850 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-350 dark:hover:border-slate-700"
                   }`}
                 >
-                  <span className="truncate">{user.name}</span>
-                  {currentUser === user.id && <User className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />}
+                  <span className="truncate font-medium">{user.name}</span>
+                  {currentUser === user.id && (
+                    <motion.div layoutId="activeUser" className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-455 shrink-0" />
+                  )}
                 </button>
               ))}
             </div>
           </div>
+
 
           {/* Cart Panel wrapper */}
           <div className="flex-grow overflow-hidden min-h-0">
@@ -564,6 +686,8 @@ export default function ChatPage() {
               onApplyCoupon={applyCoupon}
               onCheckout={checkout}
               onSyncCart={() => syncCart(currentUser)}
+              isBackendOnline={isBackendOnline ?? false}
+              activeToolCall={activeToolCall}
             />
           </div>
         </div>
@@ -688,7 +812,7 @@ export default function ChatPage() {
                 key={i}
                 onClick={() => handleSendMessage(sug)}
                 disabled={isTyping || (messages.length > 0 && messages[messages.length - 1].isStreaming)}
-                className="text-xs px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-850 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-650 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 bg-white dark:bg-slate-955 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50 disabled:pointer-events-none transition-all duration-200 font-medium shadow-xs"
+                className="text-xs px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-850 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 bg-white dark:bg-slate-955 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50 disabled:pointer-events-none transition-all duration-200 font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
               >
                 {sug}
               </button>
@@ -696,13 +820,13 @@ export default function ChatPage() {
           </div>
 
           {/* Fixed Input box */}
-          <div className="p-4 bg-slate-50/50 dark:bg-slate-955/60 border-t border-slate-200 dark:border-slate-800/80 shrink-0">
+          <div className="p-4 bg-slate-50/50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800/80 shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSendMessage(inputValue);
               }}
-              className="flex gap-3 items-end bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-2xl px-4 py-2.5 shadow-xs focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all duration-200"
+              className="flex gap-3 items-end bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-850 rounded-2xl px-4 py-2.5 shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/25 transition-all duration-200"
             >
               <textarea
                 ref={textareaRef}
@@ -719,7 +843,7 @@ export default function ChatPage() {
                 type="submit"
                 disabled={isTyping || !inputValue.trim() || (messages.length > 0 && messages[messages.length - 1].isStreaming)}
                 aria-label="Send text message"
-                className="p-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-250 dark:disabled:bg-slate-900 text-white disabled:text-slate-400 dark:disabled:text-slate-600 rounded-xl transition-all duration-250 ease-in-out shrink-0"
+                className="p-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-150 dark:disabled:bg-slate-900 text-white disabled:text-slate-400 dark:disabled:text-slate-500 rounded-xl transition-all duration-200 shrink-0 shadow-xs cursor-pointer disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
               >
                 <SendHorizontal className="w-4 h-4" />
               </button>
@@ -727,6 +851,7 @@ export default function ChatPage() {
           </div>
         </div>
       </div>
+
 
       {/* Mobile Cart Slider Drawer */}
       <AnimatePresence>
@@ -775,6 +900,8 @@ export default function ChatPage() {
                   onApplyCoupon={applyCoupon}
                   onCheckout={checkout}
                   onSyncCart={() => syncCart(currentUser)}
+                  isBackendOnline={isBackendOnline ?? false}
+                  activeToolCall={activeToolCall}
                 />
               </div>
             </motion.div>

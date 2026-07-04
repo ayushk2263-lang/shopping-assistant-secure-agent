@@ -24,3 +24,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Chat Page Scroll Containment */
+body:has(.chat-layout) {
+  overflow: hidden;
+  height: 100vh;
+}
+
+body:has(.chat-layout) footer {
+  display: none;
+}
