@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { CouponState, OrderSummaryData, CartState } from "./types";
-import { USER_CARTS_PRESETS } from "./mockData";
+import { CouponState, OrderSummaryData, CartState, CartItem } from "./types";
+import { USER_CARTS_PRESETS, MOCK_PRODUCTS } from "./mockData";
 
 /**
  * Centered price formatter following Intl.NumberFormat API.
@@ -179,6 +179,47 @@ export function useCart(
   }, []);
 
   /**
+   * Directly updates the cart items and processed state from a backend response.
+   */
+  const updateCartDirectly = useCallback((
+    items: { name: string; price?: number; unit_price?: number; quantity?: number }[],
+    processed: boolean
+  ) => {
+    setCartState((prev) => {
+      const mappedItems = items.map((backItem) => {
+        const key = Object.keys(MOCK_PRODUCTS).find(
+          (k) => MOCK_PRODUCTS[k].name.toLowerCase() === backItem.name.toLowerCase()
+        );
+        const presetProduct = key ? MOCK_PRODUCTS[key] : null;
+
+        return {
+          id: presetProduct?.id || `prod_${backItem.name.replace(/\s+/g, "_").toLowerCase()}`,
+          name: backItem.name,
+          price: backItem.price || backItem.unit_price || 0,
+          quantity: backItem.quantity || 1,
+          maxStock: presetProduct?.maxStock || 10,
+          description: presetProduct?.description || "",
+          imageUrl: presetProduct?.imageUrl || "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=80&h=80&fit=crop",
+          stockStatus: presetProduct?.stockStatus || "in-stock",
+        } as CartItem;
+      });
+
+      const newState = {
+        ...prev,
+        items: mappedItems,
+        processed,
+      };
+      setIsCheckoutSuccess(processed);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newState));
+      } catch (e) {
+        console.error(e);
+      }
+      return newState;
+    });
+  }, []);
+
+  /**
    * Trigger coupon validation request.
    */
   const applyCoupon = useCallback(async (code: string) => {
@@ -255,6 +296,7 @@ export function useCart(
     syncCart,
     applyCouponDirectly,
     checkoutDirectly,
+    updateCartDirectly,
     setIsCheckoutLoading,
   };
 }

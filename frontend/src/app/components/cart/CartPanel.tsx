@@ -21,6 +21,7 @@ interface CartPanelProps {
   onCheckout: () => Promise<void>;
   onSyncCart: () => void;
   isBackendOnline: boolean;
+  aiStatus: "connected" | "busy" | "offline" | "retrying";
   activeToolCall?: {
     name: string;
     status: "running" | "success" | "failed";
@@ -43,6 +44,7 @@ export default function CartPanel({
   onCheckout,
   onSyncCart,
   isBackendOnline,
+  aiStatus,
   activeToolCall,
 }: CartPanelProps) {
   const hasItems = items.length > 0;
@@ -82,6 +84,20 @@ export default function CartPanel({
       ];
     }
 
+    if (activeToolCall.name === "get_active_cart") {
+      return [
+        { label: "Locating Active Cart", status: "success" as const },
+        {
+          label: "Reading Cart Items",
+          status: isRunning ? ("active" as const) : isSuccess ? ("success" as const) : ("failed" as const),
+        },
+        {
+          label: "Syncing Sidebar State",
+          status: isRunning ? ("pending" as const) : isSuccess ? ("success" as const) : ("failed" as const),
+        },
+      ];
+    }
+
     // Default fallback
     return [
       { label: "Reading Cart", status: "success" as const },
@@ -103,13 +119,34 @@ export default function CartPanel({
             AI Status
           </h4>
           <ul className="space-y-2 text-[10px] font-medium text-slate-600 dark:text-slate-350">
-            {/* Connection Status */}
+            {/* AI Connection State */}
             <li className="flex items-center gap-2">
               <span className="relative flex h-2 w-2 shrink-0">
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isBackendOnline ? "bg-emerald-400" : "bg-amber-400"}`}></span>
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${isBackendOnline ? "bg-emerald-500" : "bg-amber-500"}`}></span>
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  aiStatus === "connected"
+                    ? "bg-emerald-400"
+                    : aiStatus === "busy"
+                    ? "bg-amber-400"
+                    : aiStatus === "retrying"
+                    ? "bg-blue-400"
+                    : "hidden"
+                }`}></span>
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${
+                  aiStatus === "connected"
+                    ? "bg-emerald-500 shadow-[0_0_8px_#10b981]"
+                    : aiStatus === "busy"
+                    ? "bg-amber-500 shadow-[0_0_8px_#f59e0b]"
+                    : aiStatus === "retrying"
+                    ? "bg-blue-500 shadow-[0_0_8px_#3b82f6]"
+                    : "bg-rose-500"
+                }`}></span>
               </span>
-              <span className="truncate">{isBackendOnline ? "Backend Live" : "Offline Simulation"}</span>
+              <span className="truncate uppercase font-bold text-[9px] tracking-wider text-slate-650 dark:text-slate-350">
+                {aiStatus === "connected" && "Connected"}
+                {aiStatus === "busy" && "Busy"}
+                {aiStatus === "offline" && "Offline"}
+                {aiStatus === "retrying" && "Retrying"}
+              </span>
             </li>
             {/* Gemini Available */}
             <li className="flex items-center gap-2">

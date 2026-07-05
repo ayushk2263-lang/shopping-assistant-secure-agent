@@ -56,7 +56,14 @@ export default function ChatPage() {
   const toolCallsArgsRef = useRef<Map<string, Record<string, unknown>>>(new Map());
 
   // Suggestions for the user to select
-  const suggestions = ["What is in my cart?", "Apply discount WELCOME50", "Checkout my cart"];
+  const suggestions = ["Show Cart", "Apply Coupon", "Checkout"];
+
+  const aiStatus = useMemo<"connected" | "busy" | "offline" | "retrying">(() => {
+    if (isBackendOnline === null) return "retrying";
+    if (isBackendOnline === false) return "offline";
+    if (isTyping || (messages.length > 0 && messages[messages.length - 1].isStreaming)) return "busy";
+    return "connected";
+  }, [isBackendOnline, isTyping, messages]);
 
   const activeToolCall = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -82,6 +89,7 @@ export default function ChatPage() {
     syncCart,
     applyCouponDirectly,
     checkoutDirectly,
+    updateCartDirectly,
     setIsCheckoutLoading,
   } = useCart(
     currentUser,
@@ -182,6 +190,18 @@ export default function ChatPage() {
     } catch (err) {
       console.error("Feedback submit failed:", err);
       setFeedbackToast(`Feedback recorded locally (Backend is offline).`);
+    }
+  };
+
+  const handleSuggestionClick = (sug: string) => {
+    if (sug === "Show Cart") {
+      handleSendMessage("Show my cart");
+    } else if (sug === "Apply Coupon") {
+      handleSendMessage("Apply coupon WELCOME50");
+    } else if (sug === "Checkout") {
+      handleSendMessage("Checkout my cart");
+    } else {
+      handleSendMessage(sug);
     }
   };
 
@@ -447,6 +467,12 @@ export default function ChatPage() {
                       if (!isSuccess) {
                         setIsCheckoutLoading(false);
                       }
+                    } else if (respName === "get_active_cart") {
+                      if (isSuccess && respVal) {
+                        const items = (respVal as Record<string, unknown>).items as { name: string; price?: number; unit_price?: number; quantity?: number }[] || [];
+                        const processed = (respVal as Record<string, unknown>).processed as boolean ?? false;
+                        updateCartDirectly(items, processed);
+                      }
                     }
                   }
                 }
@@ -492,16 +518,22 @@ export default function ChatPage() {
 
       const error = err as Error;
       let errorUserMessage = "";
+      const errMsg = error.message ? error.message.toLowerCase() : "";
+
       if (didTimeout) {
-        errorUserMessage = "Request timed out. Please try again.";
+        errorUserMessage = "⚠️ **Timeout**: Request timed out. Please try again.";
       } else if (error.name === "AbortError") {
-        errorUserMessage = "Request cancelled.";
-      } else if (error.message.includes("Gemini service temporarily unavailable")) {
-        errorUserMessage = "⚠️ **Service Error**: Gemini service temporarily unavailable.";
-      } else if (error.message.includes("Failed to fetch") || error.message.includes("fetch failed") || error.message.includes("NetworkError")) {
-        errorUserMessage = "⚠️ **Connection Error**: Backend unreachable. Please verify the Python backend is running.";
+        errorUserMessage = "⚠️ **Cancelled**: Request cancelled.";
+      } else if (errMsg.includes("429") || errMsg.includes("rate-limit") || errMsg.includes("quota") || errMsg.includes("resourceexhausted")) {
+        errorUserMessage = "⚠️ **Rate Limit**: The AI service is currently busy due to high traffic. Please try again in a few moments.";
+      } else if (errMsg.includes("503") || errMsg.includes("unavailable") || errMsg.includes("overloaded")) {
+        errorUserMessage = "⚠️ **Service Unavailable**: The Gemini AI engine is temporarily overloaded. Please retry shortly.";
+      } else if (errMsg.includes("500") || errMsg.includes("internal server error")) {
+        errorUserMessage = "⚠️ **System Error**: An internal error occurred. Rest assured, your session and cart integrity remain fully protected.";
+      } else if (errMsg.includes("failed to fetch") || errMsg.includes("fetch failed") || errMsg.includes("networkerror")) {
+        errorUserMessage = "⚠️ **Connection Error**: Unable to reach the secure assistant. Please check your internet connection or verify the backend is running.";
       } else {
-        errorUserMessage = `⚠️ **Unexpected Error**: ${error.message || String(err)}`;
+        errorUserMessage = "⚠️ **Service Alert**: The assistant encountered an unexpected response. Please try again.";
       }
 
       setMessages((prev) => [
@@ -687,6 +719,7 @@ export default function ChatPage() {
               onCheckout={checkout}
               onSyncCart={() => syncCart(currentUser)}
               isBackendOnline={isBackendOnline ?? false}
+              aiStatus={aiStatus}
               activeToolCall={activeToolCall}
             />
           </div>
@@ -810,7 +843,7 @@ export default function ChatPage() {
             {suggestions.map((sug, i) => (
               <button
                 key={i}
-                onClick={() => handleSendMessage(sug)}
+                onClick={() => handleSuggestionClick(sug)}
                 disabled={isTyping || (messages.length > 0 && messages[messages.length - 1].isStreaming)}
                 className="text-xs px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-850 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 bg-white dark:bg-slate-955 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50 disabled:pointer-events-none transition-all duration-200 font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
               >
@@ -901,6 +934,7 @@ export default function ChatPage() {
                   onCheckout={checkout}
                   onSyncCart={() => syncCart(currentUser)}
                   isBackendOnline={isBackendOnline ?? false}
+                  aiStatus={aiStatus}
                   activeToolCall={activeToolCall}
                 />
               </div>

@@ -67,7 +67,14 @@ def collect_feedback(feedback: Feedback) -> dict[str, str]:
     Returns:
         Success message
     """
-    logger.log_struct(feedback.model_dump(), severity="INFO")
+    if logger:
+        try:
+            logger.log_struct(feedback.model_dump(), severity="INFO")
+            return {"status": "success"}
+        except Exception as e:
+            print(f"Cloud Logging failed: {e}. Falling back to local logging.")
+
+    print(f"Local feedback received: {feedback.model_dump()}")
     return {"status": "success"}
 
 

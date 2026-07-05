@@ -222,6 +222,79 @@ def process_cart_checkout(
     }
 
 
+def get_active_cart(user_id: str, tool_context: ToolContext) -> dict:
+    """Retrieves the active shopping cart and its billing summary for a registered user ID.
+
+    Args:
+        user_id: The registered user ID of the customer (e.g. user123).
+
+    Returns:
+        A dictionary containing the cart details, item details with quantity, subtotal, tax, shipping,
+        and final total.
+    """
+    if user_id not in REGISTERED_USER_IDS:
+        return {
+            "success": False,
+            "message": f"Error: User ID '{user_id}' is not registered in our system.",
+        }
+
+    # Find the cart for the user
+    cart_id = None
+    cart = None
+    for cid, cdata in CARTS_STORE.items():
+        if cdata["user_id"] == user_id:
+            cart_id = cid
+            cart = cdata
+            break
+
+    if not cart:
+        return {
+            "success": False,
+            "message": f"Error: No active cart found for user '{user_id}'.",
+        }
+
+    # Group items by name to count quantities and calculate totals
+    grouped_items = {}
+    for item in cart["items"]:
+        name = item["name"]
+        price = item["price"]
+        if name not in grouped_items:
+            grouped_items[name] = {
+                "name": name,
+                "price": price,
+                "quantity": 0,
+            }
+        grouped_items[name]["quantity"] += 1
+
+    items_list = []
+    subtotal = 0.0
+    for name, data in grouped_items.items():
+        item_subtotal = data["price"] * data["quantity"]
+        subtotal += item_subtotal
+        items_list.append({
+            "name": name,
+            "quantity": data["quantity"],
+            "unit_price": round(data["price"], 2),
+            "subtotal": round(item_subtotal, 2),
+        })
+
+    # Calculations matching billing / frontend logic
+    tax = round(subtotal * 0.08, 2)
+    shipping = 0.0 if (subtotal > 50.0 or len(items_list) == 0) else 9.99
+    final_total = round(subtotal + tax + shipping, 2)
+
+    return {
+        "success": True,
+        "cart_id": cart_id,
+        "items": items_list,
+        "subtotal": round(subtotal, 2),
+        "shipping": shipping,
+        "tax": tax,
+        "final_total": final_total,
+        "processed": cart["processed"],
+    }
+
+
 root_agent = Agent(
     name="root_agent",
     model=Gemini(
@@ -230,19 +303,22 @@ root_agent = Agent(
         api_key=os.environ.get("GOOGLE_API_KEY"),  # type: ignore
     ),
     instruction="""You are a helpful and polite AI shopping assistant for a retail store.
-Your goal is to assist customers with shopping questions, help them redeem discount codes, and process their cart checkout.
+Your goal is to assist customers with shopping questions, help them redeem discount codes, view their cart, and process their cart checkout.
+
+To view the user's cart, you MUST use the `get_active_cart` tool.
+Viewing the cart requires a registered user ID (e.g. user123, user456, etc.).
+If the user does not provide their registered user ID, ask them for it before calling the tool.
 
 To redeem a discount code, you MUST use the `redeem_discount_code` tool.
-Redemption requires both a discount code (such as WELCOME50 or SUMMER20) and a registered user ID (e.g. user123, user456, etc.).
+Redemption requires both a discount code (such as WELCOME50 or SUMMER20) and a registered user ID.
 If the user does not provide their registered user ID, ask them for it before calling the tool.
 
 To process checkout, you MUST use the `process_cart_checkout` tool.
 Checkout requires a cart ID (e.g. cart_123), a registered user ID, and an optional discount code.
-If they want to apply a discount, they can pass a code (e.g. WELCOME50).
 Verify the user's ID before processing the checkout.
 Always present the tool's result clearly to the customer.
 """,
-    tools=[redeem_discount_code, process_cart_checkout],
+    tools=[redeem_discount_code, process_cart_checkout, get_active_cart],
 )
 
 app = App(
