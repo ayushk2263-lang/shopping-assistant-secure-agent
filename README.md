@@ -1,172 +1,221 @@
-# 🛒 Shopping Assistant Secure Agent
+# 🛒 SecureCart AI
 
-A secure AI-powered Shopping Assistant built with **Google Agent Development Kit (ADK) 2.0**. This project demonstrates how to build production-oriented AI agents by integrating secure coding practices, automated threat modeling, test-driven development (TDD), and security guardrails directly into the development workflow.
+An AI-powered shopping assistant that enables users to securely view their cart, redeem discount coupons, and complete checkout through natural language conversations.
 
-## 🚀 Live Demo
-
-**Application:** https://securecart-ai.vercel.app
-
-> The application is powered by a secure FastAPI backend hosted on Render. The backend is managed internally and is not intended for direct public use. The first request may take 30–60 seconds if the backend is waking up from inactivity.
-## ✨ Features
-
-* 🤖 AI-powered Shopping Assistant
-* 🎟️ Single-use discount code redemption
-* 🛒 Secure checkout workflow
-* 🔒 Input validation using Pydantic
-* 🛡️ STRIDE Threat Modeling
-* 🔍 Custom Semgrep security scanning
-* 🚦 Git pre-commit security hooks
-* 🧪 Outcome-based Pytest security testing
-* 📋 TDD Planning Gate
-* 🤖 Autonomous AI self-remediation
-* 🌐 Google ADK Playground support
+Built using **Google Agent Development Kit (ADK)**, **Gemini**, **FastAPI**, **Next.js**, and **TypeScript**.
 
 ---
 
-## 🏗️ Project Architecture
+# 🚀 Live Demo
+
+🌐 **Application:** https://securecart-ai.vercel.app
+
+---
+
+# ✨ Features
+
+## 🤖 AI Shopping Assistant
+
+- View shopping cart using natural language
+- Apply discount coupons securely
+- Complete AI-assisted checkout
+- Real-time AI responses using Server-Sent Events (SSE)
+
+## 🛒 Smart Shopping Cart
+
+- Live cart synchronization
+- Manual quantity controls (+ / −)
+- Remove cart items
+- Dynamic order summary
+- Automatic tax and shipping calculation
+
+## 🎟 Coupon System
+
+- AI-assisted coupon redemption
+- Instant discount calculation
+- Invalid coupon detection
+- Real-time order summary updates
+
+## 🔒 Security Dashboard
+
+- Cart integrity verification
+- Coupon validation
+- Secure checkout workflow
+- Session validation
+- Tool execution monitoring
+
+## 📊 AI Status
+
+- Connected
+- Busy
+- Retrying
+- Offline
+
+## 📱 Responsive Design
+
+- Desktop
+- Tablet
+- Mobile
+
+---
+
+# 🏗 Architecture
 
 ```
-User
-   │
-   ▼
+Frontend (Next.js + React)
+        │
+        ▼
+Next.js API Route (/api/chat)
+        │
+        ▼
+FastAPI Backend
+        │
+        ▼
 Google ADK Agent
-   │
-   ├── Shopping Assistant
-   ├── Discount Redemption Tool
-   ├── Checkout Tool
-   └── Security Validation
-            │
-            ▼
-Security Guardrails
-├── STRIDE Threat Model
-├── Semgrep
-├── Pre-Commit Hooks
-├── Agent Hooks
-└── Pytest Security Tests
+        │
+        ▼
+Gemini Flash
+        │
+        ▼
+Shopping Tools
+├── View Cart
+├── Apply Coupon
+└── Checkout
 ```
 
 ---
 
-## 🛠️ Tech Stack
+# 🛠 Tech Stack
 
-* Python
-* Google Agent Development Kit (ADK) 2.0
-* Google Gemini
-* Pydantic
-* Pytest
-* Semgrep
-* Pre-commit
-* Git
-* Antigravity IDE
+### Frontend
 
----
+- Next.js 15
+- React
+- TypeScript
+- Tailwind CSS
 
-## 🔐 Security Features
+### Backend
 
-* STRIDE Threat Modeling
-* Custom Semgrep Rules
-* Git Pre-Commit Security Gates
-* Agent Tool Validation Hooks
-* Outcome-Based Security Testing
-* TDD Security Planning Gate
-* Environment Variable Based API Key Management
+- FastAPI
+- Python
+- Google Agent Development Kit (ADK)
+- Google Gemini Flash
+
+### Deployment
+
+- Vercel
+- Render
 
 ---
 
-## 📂 Project Structure
+# 🤖 AI Capabilities
 
-```
-shopping-assistant/
-│
-├── app/
-├── tests/
-├── .agents/
-├── .semgrep/
-├── threat_model.md
-├── pyproject.toml
-└── README.md
+The assistant understands commands like:
+
+```text
+Show my cart
+
+What is in my cart?
+
+Apply discount code WELCOME50
+
+Checkout my cart
 ```
 
 ---
 
-## 🚀 Getting Started
+# 🔄 Shopping Workflow
 
-### Clone the Repository
+```text
+View Cart
+      │
+      ▼
+Apply Coupon
+      │
+      ▼
+Review Order
+      │
+      ▼
+Secure Checkout
+```
+
+---
+
+# 🔐 Security Features
+
+- AI tool sandboxing
+- Coupon validation
+- Secure checkout workflow
+- Session integrity verification
+- Real-time AI status monitoring
+- Friendly error handling for API failures
+
+---
+
+# ⚙️ Local Setup
+
+## Clone the Repository
 
 ```bash
 git clone https://github.com/ayushk2263-lang/shopping-assistant-secure-agent.git
+
+cd shopping-assistant-secure-agent
 ```
 
-### Install Dependencies
+### Backend
 
 ```bash
-uv sync
+pip install -r requirements.txt
 ```
 
-### Configure Environment
+Create a `.env` file:
 
-Create a `.env` file and add:
-
-```text
-GEMINI_API_KEY=YOUR_API_KEY
-GOOGLE_GENAI_USE_VERTEXAI=False
+```env
+GOOGLE_API_KEY=your_api_key
 ```
 
-### Run the Playground
+Run:
 
 ```bash
-uv run adk web . --port 8081
+uvicorn app.fast_api_app:app --reload
 ```
 
-Open:
+### Frontend
 
+```bash
+cd frontend
+
+npm install
+
+npm run dev
 ```
-http://127.0.0.1:8081
+
+Create a `.env.local` file:
+
+```env
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 ```
 
 ---
 
-## 🧪 Testing
+# 🚀 Deployment
 
-Run all tests:
-
-```bash
-uv run pytest
-```
-
-Run linting:
-
-```bash
-agents-cli lint
-```
+- **Frontend:** Vercel
+- **Backend:** Render
+- **AI Model:** Gemini Flash
+- **Communication:** Server-Sent Events (SSE)
 
 ---
 
-## 📸 Demo
+# 🚀 Future Improvements
 
-Add screenshots of:
-
-* ADK Playground
-* Shopping Assistant interaction
-* Threat Model output
-* Successful security tests
-
----
-
-## 📚 What I Learned
-
-Through this project I gained hands-on experience with:
-
-* Secure AI Agent Development
-* Google ADK 2.0
-* STRIDE Threat Modeling
-* Secure Tool Design
-* Test-Driven Development
-* Automated Security Validation
-* AI-assisted Software Engineering
+- Persistent user authentication
+- Payment gateway integration
+- Personalized product recommendations
+- Order history
+- Voice-enabled shopping assistant
+- Multi-language support
 
 ---
 
-## 📄 License
-
-This project was developed for educational purposes as part of Kaggle's **5-Day AI Agents: Intensive Vibe Coding** course with Google.
+⭐ If you found this project interesting, consider giving it a star!
