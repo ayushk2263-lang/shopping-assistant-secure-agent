@@ -670,7 +670,7 @@ export default function ChatPage() {
       <div className="flex-grow grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 min-h-0">
 
         {/* Desktop Left Sidebar: User Switcher & Cart Panel */}
-        <div className="hidden md:flex md:col-span-1 flex-col gap-4 min-h-0 shrink-0">
+        <div className="hidden md:flex md:col-span-1 flex-col gap-4 overflow-y-auto pr-1 scrollbar-thin max-h-full pb-4">
 
           {/* Simulated User selection switcher */}
           <div className="border border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/10 rounded-2xl p-4 backdrop-blur-md shadow-xs transition-colors duration-300">
@@ -706,7 +706,7 @@ export default function ChatPage() {
 
 
           {/* Cart Panel wrapper */}
-          <div className="flex-grow overflow-hidden min-h-0">
+          <div className="shrink-0">
             <CartPanel
               items={cartItems}
               coupon={coupon}

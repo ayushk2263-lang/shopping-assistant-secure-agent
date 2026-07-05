@@ -109,7 +109,7 @@ export default function CartPanel({
   }, [activeToolCall]);
 
   return (
-    <div className="flex flex-col gap-4 h-full min-h-0">
+    <div className="flex flex-col gap-4 md:h-auto h-full min-h-0">
       {/* Control Dashboard: AI Status & Secure Checkout */}
       <div className="grid grid-cols-2 gap-3 shrink-0 text-xs">
         {/* AI Status Card */}
@@ -260,7 +260,7 @@ export default function CartPanel({
       </AnimatePresence>
 
       {/* Cart Content (List / Success Screen / Empty State) */}
-      <div className="flex-grow overflow-y-auto min-h-0 pr-1 scrollbar-thin space-y-4">
+      <div className="flex-grow md:overflow-y-visible overflow-y-auto min-h-0 pr-1 scrollbar-thin space-y-4">
         {isCheckoutSuccess ? (
           <div className="space-y-4">
             {/* Success Confirmation Card */}
