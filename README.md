@@ -724,39 +724,8 @@ SecureCart AI demonstrates practical experience across several software engineer
 ---
 
 ## 📸 Screenshots
+<img width="1722" height="911" alt="image" src="https://github.com/user-attachments/assets/41ad7e7c-c1ae-43b9-adb3-a6d25773c256" />
 
-<!--
-Create a screenshots/ directory in the repository root.
-Upload the images and uncomment the sections below.
-
-### 🏠 Shopping Dashboard
-
-![SecureCart AI Dashboard](screenshots/dashboard.png)
-
-### 💬 Conversational Shopping Assistant
-
-![Shopping Assistant](screenshots/shopping-assistant.png)
-
-### 🛒 Shopping Cart
-
-![Shopping Cart](screenshots/cart.png)
-
-### 🏷️ Discount Redemption
-
-![Discount Redemption](screenshots/discount-redemption.png)
-
-### 🔐 Checkout Workflow
-
-![Checkout Workflow](screenshots/checkout.png)
-
-### 🧪 Security Test Results
-
-![Security Tests](screenshots/security-tests.png)
-
-### 🤖 Google ADK Playground
-
-![ADK Playground](screenshots/adk-playground.png)
--->
 
 ---
 
