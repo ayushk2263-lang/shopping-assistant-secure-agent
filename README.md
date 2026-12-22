@@ -1,7 +1,7 @@
 
 <div align="center">
 
-# SecureCart AI
+# 🛒 SecureCart AI
 
 ### Security-First Agentic AI Shopping Assistant
 
@@ -28,7 +28,7 @@ A full-stack, security-focused AI shopping assistant combining conversational co
 
 ---
 
-## Overview
+## 📖 Overview
 
 SecureCart AI is a full-stack agentic AI application designed to demonstrate how intelligent shopping assistants can be developed with security considerations embedded throughout the software development lifecycle.
 
@@ -40,7 +40,7 @@ Unlike a conventional shopping chatbot, SecureCart AI emphasizes the relationshi
 
 ---
 
-## Live Deployment
+## 🚀 Live Deployment
 
 | Resource | Link |
 |---|---|
@@ -54,7 +54,7 @@ Unlike a conventional shopping chatbot, SecureCart AI emphasizes the relationshi
 
 ---
 
-## Key Highlights
+## ✨ Key Highlights
 
 | Capability | Description |
 |---|---|
@@ -74,7 +74,7 @@ Unlike a conventional shopping chatbot, SecureCart AI emphasizes the relationshi
 
 ---
 
-## Problem Statement
+## 🎯 Problem Statement
 
 Traditional AI assistants primarily generate conversational responses. However, applications that perform shopping operations require additional engineering considerations because their actions can affect application state and transaction-related workflows.
 
@@ -92,9 +92,9 @@ SecureCart AI explores these challenges through structured agent tools, validati
 
 ---
 
-## Core Features
+## 🧩 Core Features
 
-### 1. Conversational Shopping Assistant
+### 💬 1. Conversational Shopping Assistant
 
 Users interact with the application through natural-language requests rather than relying exclusively on traditional shopping interfaces.
 
@@ -109,7 +109,7 @@ Supported interactions include:
 
 Google Gemini provides language understanding, while Google ADK coordinates supported agent operations.
 
-### 2. Intelligent Agent Orchestration
+### 🤖 2. Intelligent Agent Orchestration
 
 The application uses Google ADK to coordinate interactions between the language model and specialized shopping tools.
 
@@ -117,19 +117,19 @@ The agent interprets user requests, determines relevant supported operations, an
 
 This approach separates natural-language reasoning from application-specific execution logic.
 
-### 3. Shopping Cart Management
+### 🛒 3. Shopping Cart Management
 
 The shopping workflow supports conversational interactions with cart-related operations.
 
 The architecture demonstrates how an AI interface can interact with application state through controlled tools instead of relying solely on generated text.
 
-### 4. Single-Use Discount Redemption
+### 🏷️ 4. Single-Use Discount Redemption
 
 SecureCart AI includes a discount redemption workflow designed to prevent repeated use of a single-use discount.
 
 This demonstrates the importance of enforcing business rules within application logic rather than relying exclusively on instructions provided to a language model.
 
-### 5. Secure Checkout Workflow
+### 🔐 5. Secure Checkout Workflow
 
 Checkout-related operations are designed around structured tool execution and validation.
 
@@ -142,13 +142,13 @@ The workflow demonstrates:
 
 The application is an educational shopping system and should not be interpreted as a certified payment-processing platform.
 
-### 6. Real-Time Response Streaming
+### ⚡ 6. Real-Time Response Streaming
 
 Server-Sent Events (SSE) enable incremental communication between the backend and frontend.
 
 This supports a more responsive conversational experience by allowing the interface to receive updates without waiting for the complete agent response.
 
-### 7. Security-Driven Development
+### 🛡️ 7. Security-Driven Development
 
 Security considerations are incorporated into both application design and the development workflow.
 
@@ -156,9 +156,9 @@ The project includes threat analysis, static security scanning, automated tests,
 
 ---
 
-## Technology Stack
+## 🛠️ Technology Stack
 
-### Frontend
+### 🎨 Frontend
 
 | Technology | Purpose |
 |---|---|
@@ -167,7 +167,7 @@ The project includes threat analysis, static security scanning, automated tests,
 | TypeScript | Type-safe frontend development |
 | Server-Sent Events | Incremental response streaming |
 
-### Backend and AI
+### ⚙️ Backend and AI
 
 | Technology | Purpose |
 |---|---|
@@ -178,7 +178,7 @@ The project includes threat analysis, static security scanning, automated tests,
 | Pydantic | Structured data and input validation |
 | uv | Python dependency and environment management |
 
-### Security and Testing
+### 🔒 Security and Testing
 
 | Technology | Purpose |
 |---|---|
@@ -190,7 +190,7 @@ The project includes threat analysis, static security scanning, automated tests,
 | Ruff | Python linting and code quality |
 | TDD | Test-driven development methodology |
 
-### Deployment and Development
+### ☁️ Deployment and Development
 
 | Technology | Purpose |
 |---|---|
@@ -203,7 +203,7 @@ The project includes threat analysis, static security scanning, automated tests,
 
 ---
 
-## System Architecture
+## 🏗️ System Architecture
 
 The following diagram represents the high-level logical architecture of SecureCart AI.
 
@@ -236,7 +236,7 @@ flowchart TD
     F --> U
 ```
 
-### Architectural Principles
+### 🧱 Architectural Principles
 
 - Separation of frontend and backend services.
 - Modular agent and tool responsibilities.
@@ -249,7 +249,7 @@ flowchart TD
 
 ---
 
-## Agent Execution Workflow
+## 🔄 Agent Execution Workflow
 
 ```mermaid
 flowchart TD
@@ -289,7 +289,7 @@ The agent is responsible for interpreting requests and coordinating supported to
 
 ---
 
-## Security Architecture
+## 🛡️ Security Architecture
 
 Security is a central engineering focus of SecureCart AI.
 
@@ -322,7 +322,7 @@ flowchart TD
     I -->|Yes| K[Deployment Candidate]
 ```
 
-### Security Controls
+### 🔐 Security Controls
 
 | Control | Purpose |
 |---|---|
@@ -340,7 +340,7 @@ These mechanisms demonstrate security-conscious engineering practices. They do n
 
 ---
 
-## STRIDE Threat Modeling
+## 🚨 STRIDE Threat Modeling
 
 SecureCart AI incorporates STRIDE as a framework for identifying and evaluating potential application threats.
 
@@ -361,7 +361,7 @@ Threat modeling provides a structured foundation for evaluating application risk
 
 ---
 
-## Static Application Security Testing
+## 🔍 Static Application Security Testing
 
 SecureCart AI incorporates Semgrep into its development workflow.
 
@@ -379,7 +379,7 @@ Static analysis complements, rather than replaces, runtime validation, automated
 
 ---
 
-## Test-Driven Development
+## 🧪 Test-Driven Development
 
 The project explores a test-driven development workflow in which expected behavior is defined and validated alongside implementation.
 
@@ -398,7 +398,7 @@ Security-related tests focus on observable application outcomes rather than rely
 
 ---
 
-## AI-Assisted Security Remediation
+## 🤖 AI-Assisted Security Remediation
 
 SecureCart AI explores AI-assisted remediation as part of the development process.
 
@@ -416,7 +416,7 @@ This capability concerns the software development workflow and should not be int
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 shopping-assistant-secure-agent/
@@ -450,7 +450,7 @@ shopping-assistant-secure-agent/
 └── README.md
 ```
 
-### Directory Responsibilities
+### 🗂️ Directory Responsibilities
 
 | Directory / File | Responsibility |
 |---|---|
@@ -467,9 +467,9 @@ shopping-assistant-secure-agent/
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
-### Prerequisites
+### 📋 Prerequisites
 
 Ensure the following tools are installed:
 
@@ -483,7 +483,7 @@ Ensure the following tools are installed:
 
 A recent Node.js LTS release is recommended.
 
-### 1. Clone the Repository
+### 📥 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ayushk2263-lang/shopping-assistant-secure-agent.git
@@ -495,7 +495,7 @@ Navigate to the project directory:
 cd shopping-assistant-secure-agent
 ```
 
-### 2. Install Backend Dependencies
+### 📦 2. Install Backend Dependencies
 
 ```bash
 uv sync
@@ -503,7 +503,7 @@ uv sync
 
 The project uses `uv.lock` to support reproducible Python dependency management.
 
-### 3. Configure Environment Variables
+### 🔑 3. Configure Environment Variables
 
 Create a `.env` file in the project root.
 
@@ -518,7 +518,7 @@ https://aistudio.google.com/
 
 Never commit actual API keys or sensitive configuration to GitHub.
 
-### 4. Run the Google ADK Playground
+### 🤖 4. Run the Google ADK Playground
 
 ```bash
 uv run adk web . --port 8081
@@ -532,7 +532,7 @@ http://127.0.0.1:8081
 
 The ADK Playground provides an environment for exploring and testing agent interactions.
 
-### 5. Install Frontend Dependencies
+### 📦 5. Install Frontend Dependencies
 
 Open a separate terminal:
 
@@ -541,7 +541,7 @@ cd frontend
 npm install
 ```
 
-### 6. Start the Frontend
+### ▶️ 6. Start the Frontend
 
 ```bash
 npm run dev
@@ -559,9 +559,9 @@ The ADK Playground is intended for agent development and is not necessarily inte
 
 ---
 
-## Testing and Code Quality
+## 🧪 Testing and Code Quality
 
-### Run Automated Tests
+### ✅ Run Automated Tests
 
 From the repository root:
 
@@ -575,25 +575,25 @@ For verbose test output:
 uv run pytest -v
 ```
 
-### Run Security Analysis
+### 🔍 Run Security Analysis
 
 ```bash
 uv run semgrep scan --config .semgrep/
 ```
 
-### Install Pre-Commit Hooks
+### ⚙️ Install Pre-Commit Hooks
 
 ```bash
 uv run pre-commit install
 ```
 
-### Run Configured Pre-Commit Checks
+### ✅ Run Configured Pre-Commit Checks
 
 ```bash
 uv run pre-commit run --all-files
 ```
 
-### Agent Development Linting
+### 🧹 Agent Development Linting
 
 If Agents CLI is installed:
 
@@ -601,7 +601,7 @@ If Agents CLI is installed:
 agents-cli lint
 ```
 
-### Recommended Functional Test Scenarios
+### 📋 Recommended Functional Test Scenarios
 
 - Valid shopping-related requests.
 - Unsupported conversational requests.
@@ -616,7 +616,7 @@ agents-cli lint
 
 ---
 
-## Docker
+## 🐳 Docker
 
 The repository includes a Dockerfile for backend containerization.
 
@@ -632,7 +632,7 @@ Containerization supports consistent dependency installation and backend deploym
 
 ---
 
-## Cloud Deployment Architecture
+## ☁️ Cloud Deployment Architecture
 
 SecureCart AI uses independently hosted frontend and backend services.
 
@@ -649,7 +649,7 @@ flowchart LR
     R -->|Streaming Responses| V
 ```
 
-### Frontend Deployment
+### 🌐 Frontend Deployment
 
 | Configuration | Value |
 |---|---|
@@ -658,7 +658,7 @@ flowchart LR
 | Application Directory | `frontend/` |
 | Public URL | securecart-ai.vercel.app |
 
-### Backend Deployment
+### ⚙️ Backend Deployment
 
 | Configuration | Value |
 |---|---|
@@ -668,7 +668,7 @@ flowchart LR
 | Container Configuration | Dockerfile |
 | AI Integration | Google ADK and Gemini |
 
-### Deployment Considerations
+### 📋 Deployment Considerations
 
 - Configure sensitive credentials on the backend hosting platform.
 - Ensure the frontend references the correct backend endpoint.
@@ -679,11 +679,11 @@ flowchart LR
 
 ---
 
-## Engineering Highlights
+## 💡 Engineering Highlights
 
 SecureCart AI demonstrates practical experience across several software engineering disciplines.
 
-### Software Engineering
+### 💻 Software Engineering
 
 - Full-stack application development.
 - Modular application architecture.
@@ -694,7 +694,7 @@ SecureCart AI demonstrates practical experience across several software engineer
 - Cloud deployment.
 - Containerization.
 
-### Agentic AI
+### 🤖 Agentic AI
 
 - Google ADK-based agent development.
 - Gemini integration.
@@ -703,7 +703,7 @@ SecureCart AI demonstrates practical experience across several software engineer
 - Structured application operations.
 - Separation of reasoning and execution.
 
-### Security Engineering
+### 🛡️ Security Engineering
 
 - STRIDE threat modeling.
 - Static application security analysis.
@@ -712,7 +712,7 @@ SecureCart AI demonstrates practical experience across several software engineer
 - Development-time security gates.
 - AI-assisted remediation workflows.
 
-### Software Quality
+### ✅ Software Quality
 
 - Test-driven development.
 - Outcome-based testing.
@@ -723,44 +723,44 @@ SecureCart AI demonstrates practical experience across several software engineer
 
 ---
 
-## Screenshots
+## 📸 Screenshots
 
 <!--
 Create a screenshots/ directory in the repository root.
 Upload the images and uncomment the sections below.
 
-### Shopping Dashboard
+### 🏠 Shopping Dashboard
 
 ![SecureCart AI Dashboard](screenshots/dashboard.png)
 
-### Conversational Shopping Assistant
+### 💬 Conversational Shopping Assistant
 
 ![Shopping Assistant](screenshots/shopping-assistant.png)
 
-### Shopping Cart
+### 🛒 Shopping Cart
 
 ![Shopping Cart](screenshots/cart.png)
 
-### Discount Redemption
+### 🏷️ Discount Redemption
 
 ![Discount Redemption](screenshots/discount-redemption.png)
 
-### Checkout Workflow
+### 🔐 Checkout Workflow
 
 ![Checkout Workflow](screenshots/checkout.png)
 
-### Security Test Results
+### 🧪 Security Test Results
 
 ![Security Tests](screenshots/security-tests.png)
 
-### Google ADK Playground
+### 🤖 Google ADK Playground
 
 ![ADK Playground](screenshots/adk-playground.png)
 -->
 
 ---
 
-## Example Interactions
+## 💬 Example Interactions
 
 The following examples illustrate the intended conversational shopping experience.
 
@@ -777,9 +777,9 @@ Actual responses depend on the available tools, application state, and model beh
 
 ---
 
-## Roadmap
+## 🗺️ Roadmap
 
-### Existing Capabilities
+### ✅ Existing Capabilities
 
 - [x] Conversational AI shopping assistant
 - [x] Google ADK agent integration
@@ -797,7 +797,7 @@ Actual responses depend on the available tools, application state, and model beh
 - [x] Vercel frontend deployment
 - [x] Render backend deployment
 
-### Future Enhancements
+### 🔮 Future Enhancements
 
 - [ ] Persistent database-backed shopping sessions
 - [ ] User authentication and authorization
@@ -816,7 +816,7 @@ Actual responses depend on the available tools, application state, and model beh
 
 ---
 
-## Security and Privacy
+## 🔐 Security and Privacy
 
 SecureCart AI is developed as an educational and portfolio-oriented application demonstrating security-conscious agentic AI engineering.
 
@@ -833,7 +833,7 @@ The project has not been independently certified for payment processing, regulat
 
 ---
 
-## Limitations
+## ⚠️ Limitations
 
 - AI-generated responses may be inaccurate or inconsistent.
 - The application depends on external AI service availability.
@@ -844,7 +844,7 @@ The project has not been independently certified for payment processing, regulat
 
 ---
 
-## Learning Outcomes
+## 🎓 Learning Outcomes
 
 Through the development of SecureCart AI, the project explores:
 
@@ -861,7 +861,7 @@ Through the development of SecureCart AI, the project explores:
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
 Contributions, suggestions, and constructive feedback are welcome.
 
@@ -892,13 +892,13 @@ Security-related contributions should include relevant validation or test eviden
 
 ---
 
-## Acknowledgements
+## 🙏 Acknowledgements
 
 SecureCart AI originated from hands-on learning associated with the Google and Kaggle 5-Day AI Agents Intensive Vibe Coding course.
 
 The project extends these concepts into a deployed full-stack application emphasizing agent orchestration, software engineering, security-oriented development, and modern web technologies.
 
-### Resources
+### 🔗 Resources
 
 - [Google Agent Development Kit](https://google.github.io/adk-docs/)
 - [Google Gemini API](https://ai.google.dev/)
@@ -910,7 +910,7 @@ The project extends these concepts into a deployed full-stack application emphas
 
 ---
 
-## License and Usage
+## 📄 License and Usage
 
 This project was developed for educational and portfolio purposes.
 
@@ -918,7 +918,7 @@ Refer to the repository's applicable licensing terms before redistributing or co
 
 ---
 
-## Author
+## 👨‍💻 Author
 
 ### Ayush Kumar
 
@@ -935,7 +935,7 @@ Interested in software engineering, full-stack development, agentic AI, backend 
 
 <div align="center">
 
-# SecureCart AI
+# 🛒 SecureCart AI
 
 ### Where Intelligent Commerce Meets Security Engineering.
 
